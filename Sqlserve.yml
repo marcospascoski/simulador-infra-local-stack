@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "sqlserver"          # Senha do usuário SA (deve seguir a política de senha do SQL Server)
+      ACCEPT_EULA: "Y"                 # Aceitar o EULA é obrigatório
+      MSSQL_PID: "Express"             # Pode ser Express, Developer, Standard, etc.
+    volumes:
+      - sqlserverdata:/var/opt/mssql
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+    networks:
+      - app_network
+
+volumes:
+  sqlserverdata:
+    driver: local
+
+networks:
+  app_network:
+    driver: overlay
+    attachable: true
